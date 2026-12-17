@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ប្រព័ន្ធគ្រប់គ្រងពិន្ទុសិស្ស</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: "Khmer OS Battambang", Arial, sans-serif;
+    margin: 10px;
+    padding: 0;
+    background: #f5f5f5;
+    font-size: 14px;
+}
+
+h2, h3, h4 {
+    text-align: center;
+    margin: 8px 0;
+}
+
+.control-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+input, select, textarea, button {
+    padding: 10px 12px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    outline: none;
+    font-family: inherit;
+}
+
+input, select { flex: 1 1 140px; }
+
+button {
+    cursor: pointer;
+    border: 0;
+    background: #1976d2;
+    color: white;
+    font-weight: bold;
+    transition: background 0.2s;
+    touch-action: manipulation;
+}
+
+button:hover, button:active { background: #0d47a1; }
+
+.transfer-box {
+    display: none;
+    background: #ffffff;
+    border: 1px solid #bbdefb;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.transfer-box textarea {
+    width: 100%;
+    min-height: 110px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12px;
+    margin: 8px 0;
+    resize: vertical;
+}
+
+.transfer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px 4px;
+    text-align: center;
+}
+
+th {
+    background: #1976d2;
+    color: white;
+    white-space: nowrap;
+}
+
+tr:nth-child(even) { background: #f9f9f9; }
+
+#login {
+    max-width: 350px;
+    margin: 60px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+#login input { width: 100%; margin-bottom: 12px; }
+#login button { width: 100%; }
+#app, #teacherPanel { display: none; }
+.headerPrint { text-align: center; }
+
+.signature {
+    margin-top: 40px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.signature div {
+    width: 30%;
+    text-align: center;
+}
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 8mm 5mm 8mm 5mm;
+    }
+
+    button, input, select, textarea, .control-panel, .transfer-box { display: none !important; }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        font-size: 9px;
+    }
+
+    .headerPrint h3, .headerPrint h4 {
+        margin: 2px 0 !important;
+        font-size: 11px;
+    }
+
+    .table-responsive {
+        overflow: visible;
+        box-shadow: none;
+    }
+
+    table {
+        width: 100%;
+        min-width: 100% !important;
+        border-collapse: collapse;
+        table-layout: fixed;
+        margin-top: 5px !important;
+    }
+
+    th, td {
+        border: 1px solid #000;
+        padding: 2px 1px !important;
+        text-align: center;
+        vertical-align: middle;
+        font-size: 8.5px;
+        color: black;
+        background: transparent !important;
+    }
+
+    th:nth-child(1), td:nth-child(1) { width: 4%; }
+    th:nth-child(2), td:nth-child(2) { width: 11%; }
+    th:nth-child(3), td:nth-child(3) { width: 19%; text-align: left; padding-left: 3px !important; }
+    th:nth-child(4), td:nth-child(4) { width: 6.5%; }
+    th:nth-child(5), td:nth-child(5) { width: 6.5%; }
+    th:nth-child(6), td:nth-child(6) { width: 6.5%; }
+    th:nth-child(7), td:nth-child(7) { width: 6.5%; }
+    th:nth-child(8), td:nth-child(8) { width: 6.5%; }
+    th:nth-child(9), td:nth-child(9) { width: 6.5%; }
+    th:nth-child(10), td:nth-child(10) { width: 6.5%; }
+    th:nth-child(11), td:nth-child(11) { width: 8%; }
+    th:nth-child(12), td:nth-child(12) { width: 8%; }
+    th:nth-child(13), td:nth-child(13) { width: 5%; }
+    th:nth-child(14), td:nth-child(14) { width: 5%; }
+    th:nth-child(15), td:nth-child(15) { display: none !important; }
+
+    .signature {
+        margin-top: 15px !important;
+        font-size: 9px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+    <h2>ប្រព័ន្ធគ្រប់គ្រងពិន្ទុសិស្ស</h2>
+    <input id="code" type="password" placeholder="បញ្ចូលលេខកូដ">
+    <button onclick="login()">ចូលប្រើ</button>
+</div>
+
+<div id="app">
+    <div class="headerPrint">
+        <h3>ព្រះរាជាណាចក្រកម្ពុជា</h3>
+        <h4>ជាតិ សាសនា ព្រះមហាក្សត្រ</h4>
+        <h3 id="examTitle">ប្រឡងប្រចាំខែ / ឆមាស / ប្រចាំឆ្នាំ</h3>
+    </div>
+
+    <h2 id="title"></h2>
+
+    <div class="control-panel">
+        <select id="classSelect">
+            <option value="">--ជ្រើសថ្នាក់--</option>
+            <option>ទី៧</option>
+            <option>ទី៨</option>
+            <option>ទី៩</option>
+            <option>ទី១០</option>
+            <option>ទី១១</option>
+            <option>ទី១២ (វិទ្យាសាស្ត្រ)</option>
+            <option>ទី១២ (សង្គម)</option>
+        </select>
+
+        <select id="monthSelect">
+            <optgroup label="ឆមាសទី១">
+                <option value="ខែ១">ខែ១</option>
+                <option value="ខែ២">ខែ២</option>
+                <option value="ខែ៣">ខែ៣</option>
+                <option value="ខែ៤">ខែ៤</option>
+                <option value="ប្រឡងឆមាសទី១">📝 ប្រឡងឆមាសទី១</option>
+                <option value="ឆមាសទី១">🏆 --- មធ្យមភាគឆមាសទី១ ---</option>
+            </optgroup>
+            <optgroup label="ឆមាសទី២">
+                <option value="ខែ៥">ខែ៥</option>
+                <option value="ខែ៦">ខែ៦</option>
+                <option value="ខែ៧">ខែ៧</option>
+                <option value="ខែ៨">ខែ៨</option>
+                <option value="ប្រឡងឆមាសទី២">📝 ប្រឡងឆមាសទី២</option>
+                <option value="ឆមាសទី២">🏆 --- មធ្យមភាគឆមាសទី២ ---</option>
+            </optgroup>
+            <optgroup label="ប្រចាំឆ្នាំ">
+                <option value="ប្រចាំឆ្នាំ">🥇 --- ប្រចាំឆ្នាំ ---</option>
+            </optgroup>
+        </select>
+
+        <input id="studentName" placeholder="ឈ្មោះសិស្ស">
+
+        <button onclick="addStudent()">➕ បន្ថែម</button>
+        <button onclick="loadAdmin()">🔍 មើល</button>
+        <button onclick="toggleTransferBox()" style="background:#00897b;">🔁 ផ្ទេរទិន្នន័យ (Copy/Paste)</button>
+        <button onclick="exportCSV()" style="background:#5e35b1;">📊 Export CSV</button>
+        <button onclick="deleteAllScores()" style="background:#d32f2f;">🗑 លុបពិន្ទុ</button>
+        <button onclick="window.print()" style="background:#388e3c;">🖨 Print</button>
+        <button onclick="logout()" style="background:#757575;">ចេញ</button>
+    </div>
+
+    <div id="transferBox" class="transfer-box">
+        <strong>🔁 កន្លែងផ្ទេរទិន្នន័យ (Copy កូដផ្ញើទៅគេ ឬ Paste កូដដែលគេផ្ញើមក)</strong>
+        <textarea id="transferCode" placeholder="ចុច «📋 Copy កូដទិន្នន័យ» ដើម្បីចម្លងកូដផ្ញើទៅអ្នកផ្សេង ឬ Paste កូដទិន្នន័យចូលទីនេះ រួចចុច «📥 ផ្ទេរចូលប្រព័ន្ធ»..."></textarea>
+        <div class="transfer-actions">
+            <button onclick="copyDataCode()" style="background:#0288d1;">📋 Copy កូដទិន្នន័យ</button>
+            <button onclick="applyDataCode()" style="background:#2e7d32;">📥 ផ្ទេរចូលប្រព័ន្ធ</button>
+            <button onclick="document.getElementById('transferCode').value=''" style="background:#757575;">សម្អាតប្រអប់</button>
+            <button onclick="toggleTransferBox()" style="background:#546e7a;">បិទ</button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>ថ្នាក់</th>
+                    <th>ឈ្មោះ</th>
+                    <th>ខ្មែរ</th>
+                    <th>គណិត</th>
+                    <th>រូប</th>
+                    <th>គីមី</th>
+                    <th>ជីវ</th>
+                    <th>អង់គ្លេស</th>
+                    <th>ប្រវត្តិ</th>
+                    <th>សរុប</th>
+                    <th>មធ្យម</th>
+                    <th>លេខ</th>
+                    <th>និទ្ទេស</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="adminBody"></tbody>
+        </table>
+    </div>
+
+    <div class="signature">
+        <div>ថ្ងៃ......ខែ......ឆ្នាំ.......<br></div>
+        <div>ហត្ថលេខាអ្នកធ្វើតារាង<br><br>................</div>
+        <div>ហត្ថលេខាប្រធានមណ្ឌល<br><br>................</div>
+    </div>
+</div>
+
+<div id="teacherPanel">
+    <h3 id="teacherInfo"></h3>
+    <div class="control-panel">
+        <select id="teacherMonth">
+            <option value="ខែ១">ខែ១</option>
+            <option value="ខែ២">ខែ២</option>
+            <option value="ខែ៣">ខែ៣</option>
+            <option value="ខែ៤">ខែ៤</option>
+            <option value="ប្រឡងឆមាសទី១">📝 ប្រឡងឆមាសទី១</option>
+            <option value="ខែ៥">ខែ៥</option>
+            <option value="ខែ៦">ខែ៦</option>
+            <option value="ខែ៧">ខែ៧</option>
+            <option value="ខែ៨">ខែ៨</option>
+            <option value="ប្រឡងឆមាសទី២">📝 ប្រឡងឆមាសទី២</option>
+        </select>
+        <button onclick="saveTeacher()" style="background:#2e7d32;">💾 រក្សាទុក</button>
+        <button onclick="logout()" style="background:#757575;">ចេញ</button>
+    </div>
+
+    <div class="table-responsive">
+        <table style="min-width: 100%;">
+            <thead>
+                <tr>
+                    <th style="width: 10%;">#</th>
+                    <th style="width: 60%;">ឈ្មោះសិស្ស</th>
+                    <th id="subjectName" style="width: 30%;"></th>
+                </tr>
+            </thead>
+            <tbody id="teacherBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// ================= USERS DATABASE =================
+const users = {
+    ADMIN001: { role: "admin" },
+    KH7A001: { role: "teacher", class: "ទី៧", subject: "ខ្មែរ", key: "khmer" },
+    MA7A001: { role: "teacher", class: "ទី៧", subject: "គណិត", key: "math" },
+    PH7A001: { role: "teacher", class: "ទី៧", subject: "រូប", key: "physics" },
+    CH7A001: { role: "teacher", class: "ទី៧", subject: "គីមី", key: "chemistry" },
+    EN7A001: { role: "teacher", class: "ទី៧", subject: "អង់គ្លេស", key: "english" },
+    HI7A001: { role: "teacher", class: "ទី៧", subject: "ប្រវត្តិ", key: "history" },
+
+    KH8A001: { role: "teacher", class: "ទី៨", subject: "ខ្មែរ", key: "khmer" },
+    MA8A001: { role: "teacher", class: "ទី៨", subject: "គណិត", key: "math" },
+    PH8A001: { role: "teacher", class: "ទី៨", subject: "រូប", key: "physics" },
+    CH8A001: { role: "teacher", class: "ទី៨", subject: "គីមី", key: "chemistry" },
+    EN8A001: { role: "teacher", class: "ទី៨", subject: "អង់គ្លេស", key: "english" },
+    HI8A001: { role: "teacher", class: "ទី៨", subject: "ប្រវត្តិ", key: "history" },
+
+    KH9A001: { role: "teacher", class: "ទី៩", subject: "ខ្មែរ", key: "khmer" },
+    MA9A001: { role: "teacher", class: "ទី៩", subject: "គណិត", key: "math" },
+    PH9A001: { role: "teacher", class: "ទី៩", subject: "រូប", key: "physics" },
+    CH9A001: { role: "teacher", class: "ទី៩", subject: "គីមី", key: "chemistry" },
+    EN9A001: { role: "teacher", class: "ទី៩", subject: "អង់គ្លេស", key: "english" },
+    HI9A001: { role: "teacher", class: "ទី៩", subject: "ប្រវត្តិ", key: "history" },
+
+    KH10A001: { role: "teacher", class: "ទី១០", subject: "ខ្មែរ", key: "khmer" },
+    MA10A001: { role: "teacher", class: "ទី១០", subject: "គណិត", key: "math" },
+    PH10A001: { role: "teacher", class: "ទី១០", subject: "រូប", key: "physics" },
+    CH10A001: { role: "teacher", class: "ទី១០", subject: "គីមី", key: "chemistry" },
+    EN10A001: { role: "teacher", class: "ទី១០", subject: "អង់គ្លេស", key: "english" },
+    HI10A001: { role: "teacher", class: "ទី១០", subject: "ប្រវត្តិ", key: "history" },
+
+    KH11A001: { role: "teacher", class: "ទី១១", subject: "ខ្មែរ", key: "khmer" },
+    MA11A001: { role: "teacher", class: "ទី១១", subject: "គណិត", key: "math" },
+    PH11A001: { role: "teacher", class: "ទី១១", subject: "រូប", key: "physics" },
+    CH11A001: { role: "teacher", class: "ទី១១", subject: "គីមី", key: "chemistry" },
+    BI11A001: { role: "teacher", class: "ទី១១", subject: "ជីវ", key: "biology" },
+    EN11A001: { role: "teacher", class: "ទី១១", subject: "អង់គ្លេស", key: "english" },
+    HI11A001: { role: "teacher", class: "ទី១១", subject: "ប្រវត្តិ", key: "history" },
+
+    // ទី១២ - វិទ្យាសាស្ត្រ
+    KH12S001: { role: "teacher", class: "ទី១២ (វិទ្យាសាស្ត្រ)", subject: "ខ្មែរ", key: "khmer" },
+    MA12S001: { role: "teacher", class: "ទី១២ (វិទ្យាសាស្ត្រ)", subject: "គណិត", key: "math" },
+    PH12S001: { role: "teacher", class: "ទី១២ (វិទ្យាសាស្ត្រ)", subject: "រូប", key: "physics" },
+    CH12S001: { role: "teacher", class: "ទី១២ (វិទ្យាសាស្ត្រ)", subject: "គីមី", key: "chemistry" },
+    BI12S001: { role: "teacher", class: "ទី១២ (វិទ្យាសាស្ត្រ)", subject: "ជីវ", key: "biology" },
+    EN12S001: { role: "teacher", class: "ទី១២ (វិទ្យាសាស្ត្រ)", subject: "អង់គ្លេស", key: "english" },
+    HI12S001: { role: "teacher", class: "ទី១២ (វិទ្យាសាស្ត្រ)", subject: "ប្រវត្តិ", key: "history" },
+
+    // ទី១២ - សង្គម
+    KH12A001: { role: "teacher", class: "ទី១២ (សង្គម)", subject: "ខ្មែរ", key: "khmer" },
+    MA12A001: { role: "teacher", class: "ទី១២ (សង្គម)", subject: "គណិត", key: "math" },
+    PH12A001: { role: "teacher", class: "ទី១២ (សង្គម)", subject: "រូប", key: "physics" },
+    CH12A001: { role: "teacher", class: "ទី១២ (សង្គម)", subject: "គីមី", key: "chemistry" },
+    EN12A001: { role: "teacher", class: "ទី១២ (សង្គម)", subject: "អង់គ្លេស", key: "english" },
+    HI12A001: { role: "teacher", class: "ទី១២ (សង្គម)", subject: "ប្រវត្តិ", key: "history" }
+};
+
+// ================= DATA MANAGEMENT =================
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let currentClass = "";
+let currentSubject = "";
+
+function saveData() {
+    localStorage.setItem("students", JSON.stringify(students));
+}
+
+function toggleTransferBox() {
+    const box = document.getElementById("transferBox");
+    const isOpen = box.style.display === "block";
+    box.style.display = isOpen ? "none" : "block";
+    if (!isOpen) {
+        document.getElementById("transferCode").value = JSON.stringify(students);
+    }
+}
+
+function copyDataCode() {
+    const textarea = document.getElementById("transferCode");
+    const codeText = JSON.stringify(students);
+    textarea.value = codeText;
+    textarea.select();
+    textarea.setSelectionRange(0, codeText.length);
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(codeText)
+            .then(() => alert("បាន Copy កូដទិន្នន័យរួចរាល់! អ្នកអាចផ្ញើទៅកាន់អ្នកផ្សេងបាន។"))
+            .catch(() => {
+                document.execCommand("copy");
+                alert("បាន Copy កូដទិន្នន័យរួចរាល់!");
+            });
+    } else {
+        document.execCommand("copy");
+        alert("បាន Copy កូដទិន្នន័យរួចរាល់!");
+    }
+}
+
+function applyDataCode() {
+    const raw = document.getElementById("transferCode").value.trim();
+    if (!raw) {
+        alert("សូម Paste កូដទិន្នន័យចូលក្នុងប្រអប់ជាមុនសិន");
+        return;
+    }
+
+    try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+            alert("ទម្រង់កូដទិន្នន័យមិនត្រឹមត្រូវទេ");
+            return;
+        }
+
+        if (confirm("តើអ្នកចង់ផ្ទេរ (ជំនួស) ទិន្នន័យបច្ចុប្បន្នដោយកូដទិន្នន័យនេះមែនទេ?")) {
+            students = parsed;
+            saveData();
+            loadAdmin();
+            alert("បានផ្ទេរ និងរក្សាទុកទិន្នន័យចូលប្រព័ន្ធរួចរាល់!");
+        }
+    } catch (err) {
+        alert("កូដទិន្នន័យមិនត្រឹមត្រូវ ឬខូចទ្រង់ទ្រាយ៖ " + err.message);
+    }
+}
+
+function csvCell(val) {
+    let str = String(val ?? "");
+    if (str.includes('"') || str.includes(",") || str.includes("\n")) {
+        str = '"' + str.replace(/"/g, '""') + '"';
+    }
+    return str;
+}
+
+function exportCSV() {
+    let cls = document.getElementById("classSelect").value;
+    let view = getSelectedView();
+    let list = students.filter(s => cls === "" || s.class === cls);
+    list.sort((a, b) => average(b) - average(a));
+
+    if (list.length === 0) {
+        alert("មិនមានទិន្នន័យសិស្សសម្រាប់ Export ទេ");
+        return;
+    }
+
+    const headers = [
+        "#", "ថ្នាក់", "ឈ្មោះ", "ខ្មែរ", "គណិត", "រូប",
+        "គីមី", "ជីវ", "អង់គ្លេស", "ប្រវត្តិ", "សរុប", "មធ្យម", "លេខ", "និទ្ទេស"
+    ];
+
+    const rows = [headers.map(csvCell).join(",")];
+
+    list.forEach((s, i) => {
+        let a = average(s);
+        let isSci = (s.class === "ទី១១" || s.class === "ទី១២ (វិទ្យាសាស្ត្រ)");
+        let bioDisplay = isSci ? getSubjectScore(s, "biology").toFixed(1) : "-";
+
+        const row = [
+            i + 1,
+            s.class,
+            s.name,
+            getSubjectScore(s, "khmer").toFixed(1),
+            getSubjectScore(s, "math").toFixed(1),
+            getSubjectScore(s, "physics").toFixed(1),
+            getSubjectScore(s, "chemistry").toFixed(1),
+            bioDisplay,
+            getSubjectScore(s, "english").toFixed(1),
+            getSubjectScore(s, "history").toFixed(1),
+            total(s).toFixed(1),
+            a.toFixed(2),
+            i + 1,
+            grade(a)
+        ];
+        rows.push(row.map(csvCell).join(","));
+    });
+
+    const csvContent = "\uFEFF" + rows.join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const clsSlug = (cls || "ទាំងអស់").replace(/\s+/g, "_");
+    const viewSlug = view.replace(/\s+/g, "_");
+    a.href = url;
+    a.download = `scores_${clsSlug}_${viewSlug}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function login() {
+    let code = document.getElementById("code").value.trim();
+    let user = users[code];
+
+    if (!user) {
+        alert("លេខកូដមិនត្រឹមត្រូវ");
+        return;
+    }
+
+    document.getElementById("login").style.display = "none";
+
+    if (user.role === "admin") {
+        document.getElementById("title").innerText = "ADMIN PANEL";
+        document.getElementById("app").style.display = "block";
+        loadAdmin();
+    } else {
+        currentClass = user.class;
+        currentSubject = user.key;
+        document.getElementById("teacherPanel").style.display = "block";
+        document.getElementById("teacherInfo").innerText = user.class + " - " + user.subject;
+        document.getElementById("subjectName").innerText = user.subject;
+        loadTeacher();
+    }
+}
+
+function emptyScore() {
+    return { khmer: 0, math: 0, physics: 0, chemistry: 0, biology: 0, english: 0, history: 0 };
+}
+
+function createScores() {
+    return { 
+        "ខែ១": emptyScore(), "ខែ២": emptyScore(), "ខែ៣": emptyScore(), "ខែ៤": emptyScore(), "ប្រឡងឆមាសទី១": emptyScore(),
+        "ខែ៥": emptyScore(), "ខែ៦": emptyScore(), "ខែ៧": emptyScore(), "ខែ៨": emptyScore(), "ប្រឡងឆមាសទី២": emptyScore()
+    };
+}
+
+function addStudent() {
+    let name = document.getElementById("studentName").value.trim();
+    let cls = document.getElementById("classSelect").value;
+
+    if (name === "") { alert("សូមបញ្ចូលឈ្មោះ"); return; }
+    if (cls === "") { alert("សូមជ្រើសថ្នាក់"); return; }
+
+    let exist = students.some(s => s.name === name && s.class === cls);
+    if (exist) { alert("សិស្សនេះមានរួចហើយ"); return; }
+
+    students.push({ name: name, class: cls, scores: createScores() });
+    saveData();
+    loadAdmin();
+    document.getElementById("studentName").value = "";
+}
+
+function getSelectedView() {
+    return document.getElementById("monthSelect").value;
+}
+
+// គណនាពិន្ទុតាមរូបមន្ត៖ [(ខែ១+ខែ២+ខែ៣+ខែ៤)/៤ + ប្រឡងឆមាស] / ២
+function getSubjectScore(s, sub) {
+    let view = getSelectedView();
+    let m1 = ["ខែ១", "ខែ២", "ខែ៣", "ខែ៤"];
+    let m2 = ["ខែ៥", "ខែ៦", "ខែ៧", "ខែ៨"];
+
+    let avgMonths1 = m1.reduce((acc, m) => acc + Number(s.scores[m]?.[sub] || 0), 0) / 4;
+    let exam1 = Number(s.scores["ប្រឡងឆមាសទី១"]?.[sub] || 0);
+    let semester1Score = (avgMonths1 + exam1) / 2;
+
+    let avgMonths2 = m2.reduce((acc, m) => acc + Number(s.scores[m]?.[sub] || 0), 0) / 4;
+    let exam2 = Number(s.scores["ប្រឡងឆមាសទី២"]?.[sub] || 0);
+    let semester2Score = (avgMonths2 + exam2) / 2;
+
+    if (view === "ឆមាសទី១") {
+        return semester1Score;
+    } else if (view === "ឆមាសទី២") {
+        return semester2Score;
+    } else if (view === "ប្រចាំឆ្នាំ") {
+        return (semester1Score + semester2Score) / 2;
+    } else {
+        return Number(s.scores[view]?.[sub] || 0);
+    }
+}
+
+function total(s) {
+    let khmer = getSubjectScore(s, "khmer");
+    let math = getSubjectScore(s, "math");
+    let physics = getSubjectScore(s, "physics");
+    let chemistry = getSubjectScore(s, "chemistry");
+    let english = getSubjectScore(s, "english");
+    let history = getSubjectScore(s, "history");
+    
+    // បូកជីវវិទ្យា តែចំពោះថ្នាក់ទី១១ និងថ្នាក់ទី១២ (វិទ្យាសាស្ត្រ)
+    let isSci = (s.class === "ទី១១" || s.class === "ទី១២ (វិទ្យាសាស្ត្រ)");
+    let biology = isSci ? getSubjectScore(s, "biology") : 0;
+
+    return khmer + math + physics + chemistry + english + history + biology;
+}
+
+function average(s) {
+    let count = 8.5; // តម្លៃទូទៅ (សម្រាប់ថ្នាក់ទី៧ ដល់ ទី១០)
+
+    if (s.class === "ទី១២ (សង្គម)") {
+        count = 5; // ថ្នាក់ទី១២ (សង្គម) ចែកនឹង ៥
+    } else if (s.class === "ទី១១" || s.class === "ទី១២ (វិទ្យាសាស្ត្រ)") {
+        count = 9.5; // ថ្នាក់ទី១១ និង ទី១២ (វិទ្យាសាស្ត្រ) ចែកនឹង ៩.៥
+    }
+
+    return total(s) / count;
+}
+
+function grade(a) {
+    if (a >= 45) return "A";
+    if (a >= 40) return "B";
+    if (a >= 35) return "C";
+    if (a >= 30) return "D";
+    if (a >= 25) return "E";
+    return "F";
+}
+
+function loadAdmin() {
+    let body = document.getElementById("adminBody");
+    body.innerHTML = "";
+    let cls = document.getElementById("classSelect").value;
+    let view = getSelectedView();
+    
+    let examTitle = document.getElementById("examTitle");
+    if (view === "ឆមាសទី១") examTitle.innerText = "លទ្ធផលការសិក្សា ប្រចាំឆមាសទី១";
+    else if (view === "ឆមាសទី២") examTitle.innerText = "លទ្ធផលការសិក្សា ប្រចាំឆមាសទី២";
+    else if (view === "ប្រចាំឆ្នាំ") examTitle.innerText = "លទ្ធផលការសិក្សា ប្រចាំឆ្នាំ";
+    else examTitle.innerText = "លទ្ធផលប្រឡងប្រចាំ " + view;
+
+    let list = students.filter(s => cls === "" || s.class === cls);
+
+    list.sort((a, b) => average(b) - average(a));
+
+    list.forEach((s, i) => {
+        let a = average(s);
+        let isSci = (s.class === "ទី១១" || s.class === "ទី១២ (វិទ្យាសាស្ត្រ)");
+        let bioDisplay = isSci ? getSubjectScore(s, "biology").toFixed(1) : "-";
+
+        body.innerHTML += `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${s.class}</td>
+            <td style="text-align: left; padding-left: 6px;">${s.name}</td>
+            <td>${getSubjectScore(s, "khmer").toFixed(1)}</td>
+            <td>${getSubjectScore(s, "math").toFixed(1)}</td>
+            <td>${getSubjectScore(s, "physics").toFixed(1)}</td>
+            <td>${getSubjectScore(s, "chemistry").toFixed(1)}</td>
+            <td>${bioDisplay}</td>
+            <td>${getSubjectScore(s, "english").toFixed(1)}</td>
+            <td>${getSubjectScore(s, "history").toFixed(1)}</td>
+            <td>${total(s).toFixed(1)}</td>
+            <td>${a.toFixed(2)}</td>
+            <td>${i + 1}</td>
+            <td>${grade(a)}</td>
+            <td>
+                <button onclick="editStudent(${students.indexOf(s)})" style="padding: 4px 8px;">✏️</button>
+                <button onclick="deleteStudent(${students.indexOf(s)})" style="padding: 4px 8px; background:#d32f2f;">🗑</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function loadTeacher() {
+    let body = document.getElementById("teacherBody");
+    body.innerHTML = "";
+    let month = document.getElementById("teacherMonth").value;
+    let list = students.filter(s => s.class === currentClass);
+
+    list.forEach((s, i) => {
+        if (!s.scores[month]) { s.scores[month] = emptyScore(); }
+        body.innerHTML += `
+        <tr>
+            <td>${i + 1}</td>
+            <td style="text-align: left; padding-left: 6px;">${s.name}</td>
+            <td>
+                <input type="number" min="0" max="100" id="score${i}" value="${s.scores[month][currentSubject] || 0}" style="width: 80px; text-align: center;">
+            </td>
+        </tr>`;
+    });
+}
+
+function saveTeacher() {
+    let month = document.getElementById("teacherMonth").value;
+    let list = students.filter(s => s.class === currentClass);
+
+    list.forEach((s, i) => {
+        let input = document.getElementById("score" + i);
+        if (input) {
+            let score = Number(input.value);
+            if (score < 0) score = 0;
+            if (score > 100) score = 100;
+            if (!s.scores[month]) s.scores[month] = emptyScore();
+            s.scores[month][currentSubject] = score;
+        }
+    });
+
+    saveData();
+    alert("រក្សាទុករួចរាល់");
+}
+
+function editStudent(i) {
+    let n = prompt("បញ្ចូលឈ្មោះថ្មី", students[i].name);
+    if (n && n.trim() !== "") {
+        students[i].name = n.trim();
+        saveData();
+        loadAdmin();
+    }
+}
+
+function deleteStudent(i) {
+    if (confirm("លុបសិស្សនេះ?")) {
+        students.splice(i, 1);
+        saveData();
+        loadAdmin();
+    }
+}
+
+function deleteAllScores() {
+    if (confirm("លុបពិន្ទុទាំងអស់?")) {
+        students.forEach(s => { s.scores = createScores(); });
+        saveData();
+        loadAdmin();
+    }
+}
+
+function logout() {
+    location.reload();
+}
+
+document.getElementById("classSelect").addEventListener("change", loadAdmin);
+document.getElementById("monthSelect").addEventListener("change", loadAdmin);
+document.getElementById("teacherMonth").addEventListener("change", loadTeacher);
+</script>
+</body>
+</html>
